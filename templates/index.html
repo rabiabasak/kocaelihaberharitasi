@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kocaeli Haber Haritası</title>
+    <meta name="description"
+        content="Kocaeli yerel haberlerini harita üzerinde görselleştiren interaktif platform. Trafik kazaları, yangınlar, elektrik kesintileri ve daha fazlası.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Header -->
+    <header id="main-header">
+        <div class="header-left">
+            <div class="logo-container">
+                <span class="material-icons-round logo-icon">map</span>
+                <div>
+                    <h1>Kocaeli Haber Haritası</h1>
+                    <p class="subtitle">Yerel Haberlerin Canlı Görselleştirmesi</p>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="stats-container" id="stats-container">
+                <div class="stat-item" id="stat-total">
+                    <span class="material-icons-round">article</span>
+                    <span class="stat-value" id="total-count">0</span>
+                    <span class="stat-label">Haber</span>
+                </div>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" title="Tema Değiştir">
+                <span class="material-icons-round" id="theme-icon">light_mode</span>
+            </button>
+            <button id="btn-scrape" class="btn-primary" onclick="triggerScrape()">
+                <span class="material-icons-round">cloud_download</span>
+                <span>Haberleri Çek</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div id="app-container">
+        <!-- Sidebar -->
+        <aside id="sidebar">
+            <!-- Filtre Panel -->
+            <div class="panel filter-panel">
+                <div class="panel-header">
+                    <span class="material-icons-round">filter_list</span>
+                    <h2>Filtreler</h2>
+                </div>
+
+                <!-- Haber Türü Filtresi -->
+                <div class="filter-group">
+                    <label class="filter-label">Haber Türü</label>
+                    <div class="category-filters" id="category-filters">
+                        <button class="category-btn active" data-category="Tümü" onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: linear-gradient(135deg, #E74C3C, #2ECC71)"></span>
+                            Tümü
+                        </button>
+                        <button class="category-btn" data-category="Trafik Kazası" onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: #E74C3C"></span>
+                            Trafik Kazası
+                        </button>
+                        <button class="category-btn" data-category="Yangın" onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: #E67E22"></span>
+                            Yangın
+                        </button>
+                        <button class="category-btn" data-category="Elektrik Kesintisi" onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: #F1C40F"></span>
+                            Elektrik Kesintisi
+                        </button>
+                        <button class="category-btn" data-category="Hırsızlık" onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: #9B59B6"></span>
+                            Hırsızlık
+                        </button>
+                        <button class="category-btn" data-category="Kültürel Etkinlikler"
+                            onclick="toggleCategory(this)">
+                            <span class="cat-dot" style="background: #2ECC71"></span>
+                            Kültürel Etkinlikler
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İlçe Filtresi -->
+                <div class="filter-group">
+                    <label class="filter-label">İlçe</label>
+                    <select id="filter-ilce" onchange="applyFilters()">
+                        <option value="Tümü">Tüm İlçeler</option>
+                        <option value="İzmit">İzmit</option>
+                        <option value="Gebze">Gebze</option>
+                        <option value="Darıca">Darıca</option>
+                        <option value="Çayırova">Çayırova</option>
+                        <option value="Dilovası">Dilovası</option>
+                        <option value="Gölcük">Gölcük</option>
+                        <option value="Kandıra">Kandıra</option>
+                        <option value="Karamürsel">Karamürsel</option>
+                        <option value="Kartepe">Kartepe</option>
+                        <option value="Körfez">Körfez</option>
+                        <option value="Derince">Derince</option>
+                        <option value="Başiskele">Başiskele</option>
+                    </select>
+                </div>
+
+                <!-- Tarih Filtresi -->
+                <div class="filter-group">
+                    <label class="filter-label">Tarih Aralığı</label>
+                    <div class="date-inputs">
+                        <div class="date-field">
+                            <label>Başlangıç</label>
+                            <input type="date" id="filter-start" onchange="applyFilters()">
+                        </div>
+                        <div class="date-field">
+                            <label>Bitiş</label>
+                            <input type="date" id="filter-end" onchange="applyFilters()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtreleri Temizle -->
+                <button class="btn-secondary" onclick="clearFilters()">
+                    <span class="material-icons-round">restart_alt</span>
+                    Filtreleri Temizle
+                </button>
+            </div>
+
+            <!-- Son Haberler -->
+            <div class="panel son-haberler-panel">
+                <div class="panel-header">
+                    <span class="material-icons-round">newspaper</span>
+                    <h2>Son Haberler</h2>
+                </div>
+                <div id="son-haberler-list">
+                    <div class="loading-placeholder">Veriler yükleniyor...</div>
+                </div>
+            </div>
+
+            <!-- Scraping Durumu -->
+            <div class="panel scrape-panel" id="scrape-panel" style="display: none;">
+                <div class="panel-header">
+                    <span class="material-icons-round">sync</span>
+                    <h2>Scraping Durumu</h2>
+                </div>
+                <div class="scrape-status" id="scrape-status">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="scrape-message" id="scrape-message">Bekleniyor...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Harita -->
+        <div id="map-container">
+            <div id="map"></div>
+            <!-- Harita Legend -->
+            <div id="map-legend">
+                <div class="legend-title">Haber Türleri</div>
+                <div class="legend-item">
+                    <span class="legend-marker" style="background: #E74C3C"></span>
+                    Trafik Kazası
+                </div>
+                <div class="legend-item">
+                    <span class="legend-marker" style="background: #E67E22"></span>
+                    Yangın
+                </div>
+                <div class="legend-item">
+                    <span class="legend-marker" style="background: #F1C40F"></span>
+                    Elektrik Kesintisi
+                </div>
+                <div class="legend-item">
+                    <span class="legend-marker" style="background: #9B59B6"></span>
+                    Hırsızlık
+                </div>
+                <div class="legend-item">
+                    <span class="legend-marker" style="background: #2ECC71"></span>
+                    Kültürel Etkinlikler
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <script id="app-config-data" type="application/json">
+        {{ {"centerLat": center_lat, "centerLng": center_lng, "haberTurleri": haber_turleri, "ilceler": ilceler} | tojson | safe }}
+    </script>
+    <script>
+        const configData = document.getElementById('app-config-data').textContent;
+        const CONFIG = JSON.parse(configData);
+    </script>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ api_key }}&callback=initMap" async defer></script>
+</body>
+
+</html>

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Sanal ortam
+venv/
+env/
+.venv/
+
+# Ortam değişkenleri (API anahtarları!)
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test dosyaları
+test_results.txt
+test_classifier.py
+
+# Gemini / AI
+.gemini/
